@@ -6,14 +6,7 @@ Giao diện hội thoại NPC tiếng Việt cho LilyValley. BetonQuest quản l
 
 ## Cài trên server
 
-Dùng Java 21, Leaf 1.21.11, BetonQuest 3.3.0, FancyNpcs 2.9.2, ItemsAdder và bộ A05 hiện có.
-
-1. Tải [bản cài cloud](dist/LilyDialogue_100_Cloud.zip). Dừng server và sao lưu `plugins/BetonQuest/QuestPackages/lilya05/package.yml`.
-2. Chép gộp thư mục `plugins` của bản cài vào server. Nếu đã sửa hội thoại trên cloud, đối chiếu với [bản local trước khi tích hợp](before.yml) trước khi ghi đè.
-3. Khởi động lại và chạy `/iazip`. Vào lại game và chấp nhận pack mới.
-4. Kiểm tra `/lilydialogue status`. OP có thể chạy `/lilydialogue preview` để xem bốn lựa chọn của Bren.
-
-Cuộn chuột để chọn. Chuột phải hiện hết chữ, chuyển trang hoặc xác nhận. Shift thoát. Dùng `/lilydialogue chat` nếu pack hiển thị lỗi và `/lilydialogue hud` để bật lại.
+Dùng Java 21, Leaf 1.21.11, BetonQuest, FancyNpcs, ItemsAdder.
 
 ## Phát triển
 
