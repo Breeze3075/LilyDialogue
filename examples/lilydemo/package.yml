@@ -1,0 +1,31 @@
+package:
+  enabled: true
+  version: '3.2.0-QUEST-2'
+conversations:
+  thu_thu:
+    quester: An
+    conversationIO: lily,tellraw
+    first: hello
+    NPC_options:
+      hello:
+        text: 'Cháu có thể giúp cô tìm cuốn sổ bị thất lạc không?'
+        pointers: 'where,bye'
+      hint:
+        text: 'Lần cuối cô thấy nó ở bàn đọc bên cửa sổ.'
+        pointers: 'bye'
+    player_options:
+      where:
+        text: 'Cháu nên tìm ở đâu?'
+        pointers: 'hint'
+      bye:
+        text: 'Hẹn gặp lại cô.'
+  khach:
+    quester: Lam
+    first: hello
+    NPC_options:
+      hello:
+        text: 'Thư viện mở cửa rồi đấy.'
+        pointers: 'bye'
+    player_options:
+      bye:
+        text: 'Cảm ơn bạn.'

@@ -5,7 +5,7 @@ import java.awt.image.BufferedImage;
 import javax.imageio.ImageIO;
 import java.util.*;
 public class Build {
- static File root=new File("cloud/plugins/ItemsAdder/contents/lilydialogue/resourcepack/assets/lilydialogue");
+ static File root=new File("cloud/plugins/LilyDialogue/built-pack/assets/lilydialogue");
  static Map<String,BufferedImage> sprites=new LinkedHashMap<>();
  static Map<String,Integer> offsets=new LinkedHashMap<>();
  static final int G=0xffe4a641,L=0xffffde86,D=0xff422d23,N=0xf5192032,K=0xff090d19;
@@ -87,7 +87,7 @@ public class Build {
     }
    }
   };
-  Panel.render(ink,"Bren · Kỵ sĩ làng",Panel.wrap("Cậu đã thử đủ ba món rồi. Trong ba món, cậu thích món nào nhất?",186),List.of("Tôi thích cảm giác vung kiếm.","Cung vừa tay tôi nhất.","Tôi thích ma thuật.","Tôi vẫn chưa biết nữa."),1,false,false);
+  Panel.render(ink,"LilyDialogue",Panel.wrap("Bạn đang xem thử khung hội thoại. Hãy chọn một câu trả lời.",186),List.of("Tôi muốn nhận nhiệm vụ.","Tôi cần đến đâu?","Phần thưởng là gì?","Hẹn gặp lại."),1,false,false);
   var scaled=make(896,532);scaled.getGraphics().drawImage(preview,0,0,896,532,null);ImageIO.write(scaled,"png",new File("preview.png"));
  }
 }

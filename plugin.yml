@@ -1,13 +1,14 @@
 name: LilyDialogue
-version: '1.0.0'
+version: '1.1.0'
+softdepend: [ItemsAdder, FancyNpcs]
 main: vn.lily.dialogue.LilyDialogue
 api-version: '1.21.11'
 author: LilyValley
-depend: [BetonQuest, FancyNpcs]
+depend: [BetonQuest]
 commands:
   lilydialogue:
     aliases: [ldialogue]
-    usage: /lilydialogue <status|preview|reload|chat|hud|stop>
+    usage: /lilydialogue <status|check|preview|reload|chat|hud|stop>
 permissions:
   lilydialogue.admin:
     default: op

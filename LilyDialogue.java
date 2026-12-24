@@ -22,6 +22,7 @@ public final class LilyDialogue extends JavaPlugin implements Listener {
  final Map<UUID,Talk> active=new ConcurrentHashMap<>();
  record Focus(Location loc,long when){}
  final Map<UUID,Focus> focus=new ConcurrentHashMap<>();
+ class FancyBridge implements Listener {
  @EventHandler(priority=EventPriority.LOWEST) public void npc(de.oliver.fancynpcs.api.events.NpcInteractEvent e){
   Player p=e.getPlayer();Talk t=find(p);
   if(t!=null){
@@ -32,19 +33,47 @@ public final class LilyDialogue extends JavaPlugin implements Listener {
    if(l!=null)focus.put(p.getUniqueId(),new Focus(l.clone(),System.nanoTime()));
   }
  }
+ }
  final Set<UUID> packed=ConcurrentHashMap.newKeySet(),chat=ConcurrentHashMap.newKeySet();
- boolean requirePack;
+ final Set<UUID> failed=ConcurrentHashMap.newKeySet(),forced=ConcurrentHashMap.newKeySet();
+ volatile boolean requirePack,merged,preJoin;
+ volatile UUID packId;
+ void settings(){
+  requirePack=getConfig().getBoolean("require-pack",true);
+  merged=false;preJoin=false;packId=null;
+  var ia=getServer().getPluginManager().getPlugin("ItemsAdder");
+  if(ia==null){getLogger().warning("ItemsAdder not detected. Check the pack before enabling HUD.");return;}
+  var cfg=org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(new java.io.File(ia.getDataFolder(),"config.yml"));
+  String base="resource-pack.";
+  merged=cfg.getStringList(base+"zip.merge_other_plugins_resourcepacks_folders").stream()
+   .anyMatch(s->s.replace('\\','/').replaceAll("/+$","").equals("LilyDialogue/built-pack"))
+   &&new java.io.File(getDataFolder(),"built-pack/assets/lilydialogue/font/ui.json").isFile();
+  preJoin=merged&&cfg.getBoolean(base+"auto_apply.enabled")&&cfg.getBoolean(base+"auto_apply.before_join")
+    &&cfg.getBoolean(base+"kick-player-on-decline")&&cfg.getBoolean(base+"kick-player-on-fail");
+  try{packId=UUID.fromString(cfg.getString(base+"uuid",""));}catch(IllegalArgumentException ignored){}
+  getLogger().info("ItemsAdder merge configured="+merged+" mandatory pre-join="+preJoin);
+  if(!merged)getLogger().warning("Check LilyDialogue/built-pack in ItemsAdder config and run /iazip.");
+ }
+ String mode(UUID u){
+  if(chat.contains(u))return "Chat (manual)";
+  if(forced.contains(u))return "HUD (manual)";
+  if(failed.contains(u))return "Chat (pack failed)";
+  if(packed.contains(u))return "HUD (pack loaded)";
+  if(preJoin)return "HUD (ItemsAdder pre-join, unverified)";
+  return requirePack?"Chat (pack unconfirmed)":"HUD (pack optional)";
+ }
  long tick;
  static String plain(Component c){return c==null?"":Panel.clean(PlainTextComponentSerializer.plainText().serialize(c));}
  public void onEnable(){
-  saveDefaultConfig();requirePack=getConfig().getBoolean("require-pack",true);
+  saveDefaultConfig();settings();
   var registry=BetonQuest.getInstance().getComponentLoader().get(ConversationIORegistry.class);
   registry.register("lily",(conv,profile)->{
    Player p=profile.getPlayer();UUID u=p.getUniqueId();
-   if(chat.contains(u)||(requirePack&&!packed.contains(u)))return registry.getFactory("tellraw").parse(conv,profile);
+   if(mode(u).startsWith("Chat"))return registry.getFactory("tellraw").parse(conv,profile);
    return new Talk(conv,p);
   });
   getServer().getPluginManager().registerEvents(this,this);
+  if(getServer().getPluginManager().isPluginEnabled("FancyNpcs"))getServer().getPluginManager().registerEvents(new FancyBridge(),this);
   Bukkit.getScheduler().runTaskTimer(this,()->{
    tick++;
    for(Talk t:List.copyOf(active.values()))try{t.update();}catch(Exception e){getLogger().log(java.util.logging.Level.WARNING,"Dialogue",e);t.stop();}
@@ -55,11 +84,14 @@ public final class LilyDialogue extends JavaPlugin implements Listener {
  void main(Runnable f){if(Bukkit.isPrimaryThread())f.run();else if(isEnabled())Bukkit.getScheduler().runTask(this,f);}
  @EventHandler public void pack(PlayerResourcePackStatusEvent e){
   UUID u=e.getPlayer().getUniqueId();
-  if(e.getStatus().name().equals("SUCCESSFULLY_LOADED"))packed.add(u);
-  else if(Set.of("DECLINED","FAILED_DOWNLOAD","FAILED_RELOAD","DISCARDED").contains(e.getStatus().name()))packed.remove(u);
+  if(packId!=null&&!packId.equals(e.getID()))return;
+  if(e.getStatus().name().equals("SUCCESSFULLY_LOADED")){packed.add(u);failed.remove(u);}
+  else if(Set.of("DECLINED","FAILED_DOWNLOAD","FAILED_RELOAD","DISCARDED","INVALID_URL").contains(e.getStatus().name())){
+   packed.remove(u);failed.add(u);forced.remove(u);
+  }
  }
  Talk find(Player p){return active.get(p.getUniqueId());}
- @EventHandler public void quit(PlayerQuitEvent e){Player p=e.getPlayer();focus.remove(p.getUniqueId());packed.remove(p.getUniqueId());chat.remove(p.getUniqueId());if(find(p)!=null)find(p).stop();}
+ @EventHandler public void quit(PlayerQuitEvent e){Player p=e.getPlayer();focus.remove(p.getUniqueId());failed.remove(p.getUniqueId());forced.remove(p.getUniqueId());packed.remove(p.getUniqueId());chat.remove(p.getUniqueId());if(find(p)!=null)find(p).stop();}
  @EventHandler public void world(PlayerChangedWorldEvent e){if(find(e.getPlayer())!=null)find(e.getPlayer()).stop();}
  @EventHandler(priority=EventPriority.LOWEST) public void held(PlayerItemHeldEvent e){
   Talk t=find(e.getPlayer());if(t==null)return;e.setCancelled(true);
@@ -84,17 +116,38 @@ public final class LilyDialogue extends JavaPlugin implements Listener {
  @EventHandler public void swap(PlayerSwapHandItemsEvent e){if(find(e.getPlayer())!=null)e.setCancelled(true);}
  public boolean onCommand(CommandSender s,Command cmd,String label,String[] a){
   String op=a.length==0?"status":a[0];
-  if(op.equals("reload")&&s.hasPermission("lilydialogue.admin")){reloadConfig();requirePack=getConfig().getBoolean("require-pack",true);s.sendMessage("Đã nạp LilyDialogue.");return true;}
+  if(op.equals("reload")&&s.hasPermission("lilydialogue.admin")){reloadConfig();settings();s.sendMessage("Đã nạp LilyDialogue.");return true;}
+  if(op.equals("check")&&s.hasPermission("lilydialogue.admin")){
+   try{
+    var loader=BetonQuest.getInstance().getComponentLoader();
+    var processor=loader.get(org.betonquest.betonquest.kernel.processor.feature.ConversationProcessor.class);
+    var factory=loader.get(ConversationIORegistry.class).getFactory("lily");
+    int all=0,lily=0,dynamic=0;
+    for(var entry:processor.getValues().entrySet()){
+     String id=entry.getKey().getFull().replace('>','.');
+     if(a.length>1&&!id.equalsIgnoreCase(a[1])&&!id.startsWith(a[1]+"."))continue;
+     all++;
+     String result;
+     try{
+      if(entry.getValue().getPublicData().convIO().getValue(null)==factory){lily++;result="lily";}
+      else result="other";
+     }catch(Exception ex){dynamic++;result="unresolved";}
+     if(a.length>1&&all<=30)s.sendMessage(id+" = "+result);
+    }
+    s.sendMessage("LilyDialogue: "+lily+"/"+all+" conversations use lily, unresolved="+dynamic);
+   }catch(Exception ex){s.sendMessage("BetonQuest: "+ex.getMessage());}
+   return true;
+  }
   if(!(s instanceof Player p))return true;
   UUID u=p.getUniqueId();
   if(op.equals("stop")){if(find(p)!=null)find(p).stop();return true;}
-  if(op.equals("chat")){chat.add(u);if(find(p)!=null)find(p).stop();}
-  if(op.equals("hud"))chat.remove(u);
+  if(op.equals("chat")){forced.remove(u);chat.add(u);if(find(p)!=null)find(p).stop();}
+  if(op.equals("hud")){chat.remove(u);forced.add(u);}
   if(op.equals("preview")&&p.hasPermission("lilydialogue.admin")&&find(p)==null){
    Talk t=new Talk(null,p);t.begin();
-   t.show("Bren","Cậu đã thử đủ ba món rồi. Trong ba món, cậu thích món nào nhất?",List.of("Tôi thích cảm giác vung kiếm.","Cung vừa tay tôi nhất.","Tôi thích ma thuật.","Tôi vẫn chưa biết nữa."));return true;
+   t.show("LilyDialogue","Bạn đang xem thử khung hội thoại. Hãy chọn một câu trả lời.",List.of("Tôi muốn nhận nhiệm vụ.","Tôi cần đến đâu?","Phần thưởng là gì?","Hẹn gặp lại."));return true;
   }
-  p.sendMessage("LilyDialogue • "+(chat.contains(u)||requirePack&&!packed.contains(u)?"Chat":"HUD")+" • Pack "+packed.contains(u));return true;
+  p.sendMessage("LilyDialogue • "+mode(u)+" • IA merge="+merged+" • pre-join="+preJoin);return true;
  }
  static class Canvas implements Panel.Ink {
   Component out=Component.empty();int pos;
@@ -114,7 +167,7 @@ public final class LilyDialogue extends JavaPlugin implements Listener {
   final Conversation conv;final Player p;
   String who="",speech="";final List<String> buffer=new ArrayList<>();
   List<String> options=List.of(),lines=List.of();
-  int selected,page,shown,total,turn;float yaw,pitch,targetYaw,targetPitch;
+  int selected,page,shown,total,turn;float yaw,pitch,targetYaw,targetPitch,voicePitch=1;
   long next,accept,lastSpeak,lastDraw;boolean dirty,waiting=true,closed;
   Component cached;String name;Runnable ending;
   Talk(Conversation c,Player p){this.conv=c;this.p=p;}
@@ -153,7 +206,9 @@ public final class LilyDialogue extends JavaPlugin implements Listener {
   }
   void show(String n,String msg,List<String> opts){
    if(closed)return;if(find(p)!=this)begin();
-   who=n;String role=getConfig().getString("roles."+n,"");
+   who=n;String key=conv==null?"":conv.getID().getFull().replace('>','/');
+   String role=getConfig().getString("speakers."+key+".role",getConfig().getString("roles."+n,""));
+   voicePitch=(float)getConfig().getDouble("speakers."+key+".pitch",getConfig().getDouble("pitch."+n,1));
    name=role.isBlank()?n:n+" · "+role;
    if(Panel.width(name)>107)name=Panel.wrap(n,107).getFirst();
    options=opts;lines=Panel.wrap(msg,186);page=0;selected=0;lastSpeak=-100;startPage();
@@ -180,7 +235,7 @@ public final class LilyDialogue extends JavaPlugin implements Listener {
     int step=Math.max(1,Math.min(5,getConfig().getInt("characters-per-tick",2)));
     shown=Math.min(total,shown+step);dirty=true;next=tick+1;
     if(tick-lastSpeak>=Math.max(6,getConfig().getInt("voice-interval",16))){
-     lastSpeak=tick;p.playSound(p.getLocation(),Sound.ENTITY_VILLAGER_AMBIENT,(float)getConfig().getDouble("volume",.6),(float)getConfig().getDouble("pitch."+who,1));
+     lastSpeak=tick;p.playSound(p.getLocation(),Sound.ENTITY_VILLAGER_AMBIENT,(float)getConfig().getDouble("volume",.6),voicePitch);
     }
    }
    if(dirty){

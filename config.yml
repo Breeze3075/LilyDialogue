@@ -1,24 +1,13 @@
-# Chuyển sang tellraw nếu chưa nhận sự kiện tải pack thành công.
+# Dùng HUD khi nhận pack hoặc khi ItemsAdder bắt buộc tải pack trước lúc vào.
 require-pack: true
 camera: true
 characters-per-tick: 2
 voice-interval: 16
 volume: 0.6
-roles:
-  Alden: Trưởng làng
-  Bren: Kỵ sĩ làng
-  Mira: Hướng nghiệp
-  Elin: Thầy kỹ năng
-  Toren: Thợ rèn
-  Oren: Phu xe
-  Nella: Nông dân
-  Silas: Thương nhân
-pitch:
-  Alden: 0.83
-  Bren: 0.72
-  Mira: 1.18
-  Elin: 1.3
-  Toren: 0.8
-  Oren: 0.95
-  Nella: 1.1
-  Silas: 1.0
+# Tùy chọn theo ID package/hội thoại. Ưu tiên hơn roles và pitch theo tên.
+# speakers:
+#   lilydemo/thu_thu:
+#     role: Thủ thư
+#     pitch: 1.1
+roles: {}
+pitch: {}
