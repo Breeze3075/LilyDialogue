@@ -8,13 +8,7 @@ Giao diện hội thoại NPC tiếng Việt cho LilyValley, dùng chung cho cá
 
 Java 21, Leaf 1.21.11, BetonQuest 3.3.0 và ItemsAdder. FancyNpcs 2.9.2 hỗ trợ tương tác trực tiếp với NPC và cần cho A05.
 
-[Bản cài cloud và hướng dẫn nâng cấp](dist/LilyDialogue_120_Cloud.zip) · [Hội thoại mẫu](examples/lilydemo/package.yml) · [Hướng dẫn build](BUILD.txt)
-
-## [Releases](https://github.com/Breeze3075/LilyDialogue/releases)
-
-Mỗi phiên bản có JAR và ghi chú thay đổi. Từ 1.1.0 lên 1.2.0, dừng server và thay JAR cũ. Giữ nguyên pack và cấu hình NPC. Gộp [các khóa mới](options.yml) vào `plugins/LilyDialogue/config.yml` nếu cần. Dùng `/lilydialogue reload` sau khi chỉnh và mở lại hội thoại.
-
-## Điều khiển trong hội thoại
+# Điều khiển trong hội thoại
 
 | Khóa | Mặc định | Tác dụng |
 | --- | --- | --- |
