@@ -1,0 +1,12 @@
+# Khóa trong lúc HUD đang mở. Tùy chọn camera cũ chỉ điều khiển xoay lúc bắt đầu.
+lock-camera: false
+lock-movement: false
+zoom:
+  enabled: false
+  # Mức giảm FOV mục tiêu khi đứng yên (0.05 đến 0.40). Phụ thuộc FOV Effects của client.
+  strength: 0.20
+sounds:
+  scroll: true
+  confirm: true
+  volume: 0.45
+  pitch: 1.15

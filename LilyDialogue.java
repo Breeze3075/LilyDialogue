@@ -90,6 +90,23 @@ public final class LilyDialogue extends JavaPlugin implements Listener {
    packed.remove(u);failed.add(u);forced.remove(u);
   }
  }
+ @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
+ public void move(PlayerMoveEvent e){
+  Talk t=find(e.getPlayer());
+  if(t==null||!t.freeze||e instanceof PlayerTeleportEvent||!e.hasChangedPosition())return;
+  Location from=e.getFrom(),to=e.getTo().clone();
+  if(from.getWorld()!=to.getWorld()||e.getPlayer().isInsideVehicle())return;
+  to.setX(from.getX());to.setZ(from.getZ());
+  // Allow falls instead of suspending a player above a missing floor.
+  to.setY(Math.min(from.getY(),to.getY()));
+  e.setTo(to);
+ }
+ @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
+ public void teleport(PlayerTeleportEvent e){
+  Talk t=find(e.getPlayer());
+  if(t!=null&&e.getTo()!=null&&(e.getFrom().getWorld()!=e.getTo().getWorld()||
+    e.getFrom().distanceSquared(e.getTo())>0.01))t.stop();
+ }
  Talk find(Player p){return active.get(p.getUniqueId());}
  @EventHandler public void quit(PlayerQuitEvent e){Player p=e.getPlayer();focus.remove(p.getUniqueId());failed.remove(p.getUniqueId());forced.remove(p.getUniqueId());packed.remove(p.getUniqueId());chat.remove(p.getUniqueId());if(find(p)!=null)find(p).stop();}
  @EventHandler public void world(PlayerChangedWorldEvent e){if(find(e.getPlayer())!=null)find(e.getPlayer()).stop();}
@@ -98,7 +115,7 @@ public final class LilyDialogue extends JavaPlugin implements Listener {
   int delta=Math.floorMod(e.getNewSlot()-e.getPreviousSlot(),9);
   if(delta!=0&&t.ready()&&!t.options.isEmpty()){
    t.selected=Math.floorMod(t.selected+(delta<=4?1:-1),t.options.size());t.dirty=true;
-   t.p.playSound(t.p.getLocation(),Sound.UI_BUTTON_CLICK,.22f,1.6f);
+   if(t.scrollSound)t.p.playSound(t.p.getLocation(),Sound.UI_BUTTON_CLICK,.22f,1.6f);
   }
  }
  @EventHandler(priority=EventPriority.LOWEST) public void interact(PlayerInteractEvent e){
@@ -170,11 +187,36 @@ public final class LilyDialogue extends JavaPlugin implements Listener {
   int selected,page,shown,total,turn;float yaw,pitch,targetYaw,targetPitch,voicePitch=1;
   long next,accept,lastSpeak,lastDraw;boolean dirty,waiting=true,closed;
   Component cached;String name;Runnable ending;
+  boolean freeze,lockView,zoom,confirmSound,scrollSound;
+  float strength,clickVolume,clickPitch;
+  long nextZoom;
+  void applyOptions(){
+   String path=conv==null?"":"speakers."+conv.getID().getFull().replace('>','/')+".";
+   var cfg=getConfig();
+   freeze=cfg.getBoolean(path+"lock-movement",cfg.getBoolean("lock-movement",false));
+   lockView=cfg.getBoolean(path+"lock-camera",cfg.getBoolean("lock-camera",false));
+   zoom=cfg.getBoolean(path+"zoom.enabled",cfg.getBoolean("zoom.enabled",false));
+   strength=limit(cfg.getDouble(path+"zoom.strength",cfg.getDouble("zoom.strength",.2)),.05f,.4f);
+   confirmSound=cfg.getBoolean(path+"sounds.confirm",cfg.getBoolean("sounds.confirm",true));
+   scrollSound=cfg.getBoolean(path+"sounds.scroll",cfg.getBoolean("sounds.scroll",true));
+   clickVolume=limit(cfg.getDouble("sounds.volume",.45),0,1);
+   clickPitch=limit(cfg.getDouble("sounds.pitch",1.15f),.5f,2);
+   targetYaw=p.getLocation().getYaw();targetPitch=p.getLocation().getPitch();
+  }
+  float limit(double x,float lo,float hi){return Double.isFinite(x)?Math.clamp((float)x,lo,hi):lo;}
+  void sendZoom(float amount){
+   try{Zoom.send(p,amount);}
+   catch(LinkageError|RuntimeException ex){zoom=false;getLogger().warning("Zoom unavailable: "+ex);}
+  }
+  void face(float y,float angle){
+   Location eye=p.getEyeLocation();eye.setYaw(y);eye.setPitch(angle);
+   p.lookAt(eye.add(eye.getDirection().multiply(5)),io.papermc.paper.entity.LookAnchor.EYES);
+  }
   Talk(Conversation c,Player p){this.conv=c;this.p=p;}
   public void begin(){main(()->{
    if(closed||!p.isOnline())return;
    Talk old=find(p);if(old!=null&&old!=this)old.stop();
-   active.put(p.getUniqueId(),this);accept=tick+5;
+   if(old==this)return;applyOptions();active.put(p.getUniqueId(),this);accept=tick+5;
    if(conv!=null&&getConfig().getBoolean("camera",true)){
     Focus f=focus.remove(p.getUniqueId());
     Location l=f!=null&&System.nanoTime()-f.when()<2000000000L?f.loc():conv.getCenter(),eye=p.getEyeLocation();
@@ -197,7 +239,7 @@ public final class LilyDialogue extends JavaPlugin implements Listener {
   });}
   void close(){
    closed=true;
-   if(active.remove(p.getUniqueId(),this)&&p.isOnline())p.sendActionBar(Component.empty());
+   if(active.remove(p.getUniqueId(),this)&&p.isOnline()){if(zoom)sendZoom(0);p.sendActionBar(Component.empty());}
   }
   void stop(){
    if(closed)return;
@@ -223,13 +265,19 @@ public final class LilyDialogue extends JavaPlugin implements Listener {
    if(waiting||tick<accept||closed)return;accept=tick+5;
    if(shown<total){shown=total;dirty=true;return;}
    if(more()){page+=3;startPage();return;}
+   if(!options.isEmpty()&&confirmSound)p.playSound(p.getLocation(),Sound.UI_BUTTON_CLICK,clickVolume,clickPitch);
    if(options.isEmpty()||conv==null){stop();return;}
    waiting=true;cached=null;int index=selected+1;
    Bukkit.getScheduler().runTask(LilyDialogue.this,()->{if(!closed&&find(p)==this&&conv.isActive())conv.passPlayerAnswer(index);});
   }
   void update(){
    if(!p.isOnline()||p.isDead()){stop();return;}
-   if(turn>0){float v=(9-turn--)/8f;v=v*v*(3-2*v);Location eye=p.getEyeLocation();eye.setYaw(yaw+(targetYaw-yaw)*v);eye.setPitch(pitch+(targetPitch-pitch)*v);p.lookAt(eye.add(eye.getDirection().multiply(5)),io.papermc.paper.entity.LookAnchor.EYES);}
+   if(turn>0){float v=(9-turn--)/8f;v=v*v*(3-2*v);face(yaw+(targetYaw-yaw)*v,pitch+(targetPitch-pitch)*v);}
+   else if(lockView){
+    Location l=p.getLocation();
+    if(Math.abs(Location.normalizeYaw(l.getYaw()-targetYaw))>.05||Math.abs(l.getPitch()-targetPitch)>.05)face(targetYaw,targetPitch);
+   }
+   if(zoom&&tick>=nextZoom){sendZoom(strength);nextZoom=tick+10;}
    if(waiting)return;
    if(shown<total&&tick>=next){
     int step=Math.max(1,Math.min(5,getConfig().getInt("characters-per-tick",2)));

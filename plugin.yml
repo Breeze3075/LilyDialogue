@@ -1,5 +1,5 @@
 name: LilyDialogue
-version: '1.1.0'
+version: '1.2.0'
 softdepend: [ItemsAdder, FancyNpcs]
 main: vn.lily.dialogue.LilyDialogue
 api-version: '1.21.11'
