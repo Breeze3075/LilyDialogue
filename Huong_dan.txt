@@ -1,0 +1,8 @@
+LilyDialogue 1.0.0 • A05 • Java 21 • Leaf 1.21.11
+Cần BetonQuest 3.3.0, FancyNpcs 2.9.2, ItemsAdder và bộ A05 sẵn có. Giữ nguyên LilyIntro, QuestJournal và MythicHUD.
+1. Dừng server, sao lưu plugins/BetonQuest/QuestPackages/lilya05/package.yml trên cloud. Nếu có chỉnh sửa riêng trên cloud, so sánh với rollback/package.yml trước khi ghi đè. Bản rollback là bản local.
+2. Chép gộp thư mục plugins của ZIP vào server. Không xóa các thư mục plugin cũ. Không chép rollback vào QuestPackages.
+3. Khởi động lại. Tìm dòng ConversationIO lily registered. Chạy /iazip, bảo đảm host pack phát đúng bản mới rồi vào lại và chấp nhận tải pack.
+4. /lilydialogue status báo HUD và Pack true khi client báo đã tải pack. Báo thành công áp dụng cho bất kỳ pack nào, không kiểm tra được glyph. OP dùng /lilydialogue preview thử 4 đáp án của Bren, không đổi tiến độ. Nếu ô vuông, kiểm tra file assets/lilydialogue/font/ui.json trong ZIP pack thực tế. /lilydialogue chat chuyển sang chat đến khi đăng xuất, /lilydialogue hud bật lại cho lần thoại kế. /lilydialogue stop đóng HUD. OP /lilydialogue reload nạp config.
+5. Thử Alden, Bren. Camera xoay một lần trong 8 tick. Chuột phải hiện hết trang, chuyển trang, rồi xác nhận. Cuộn chọn, Shift thoát. Thử cả khi trỏ vào NPC và khi nhìn sang bên. Thử hai người cùng NPC, kiểm tra GPS, quest và hotbar. Xem HUD ở các mức GUI Scale. Các thông báo ActionBar khác có thể ghi đè khung. Độc thoại mở đầu của LilyIntro giữ nguyên. Chế độ chat dự phòng dùng tellraw, không phát tiếng LilyDialogue.
+6. Hoàn tác khi đã dừng server bằng cách phục hồi package.yml đã sao lưu trên cloud, chuyển JAR LilyDialogue và thư mục contents/lilydialogue ra ngoài plugins, khởi động rồi chạy /iazip lại.

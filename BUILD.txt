@@ -1,0 +1,5 @@
+JDK 21. Put Leaf/Paper 1.21.11 API, Adventure and server library dependencies, BetonQuest 3.3.0 and FancyNpcs 2.9.2 jars in lib/. From this directory run
+javac -proc:none -encoding UTF-8 -cp "lib/*" -d classes LilyDialogue.java Glyph.java Panel.java Build.java
+java -cp classes vn.lily.dialogue.Build
+jar --create --file LilyDialogue-1.0.0.jar -C classes . plugin.yml config.yml
+Build writes cloud/plugins/ItemsAdder/contents/lilydialogue/resourcepack and preview.png. Keep configs/config.yml in the namespace directory. Compare before.yml and package.yml for A05 integration.

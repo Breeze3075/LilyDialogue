@@ -1,0 +1,504 @@
+package:
+  enabled: true
+  version: '3.2.0-QUEST-2'
+npcs:
+  a05_truonglang: FancyNpcs 5dec89f5-6823-52c2-a7d2-65378d237932
+  a05_huanluyen: FancyNpcs 8fc154d1-2667-50c1-8a9c-6ac2cfffa509
+  a05_huongnghiep: FancyNpcs bee1eb84-1b27-5f09-9022-329c91c631c9
+  a05_kynang: FancyNpcs 71011b03-1b3a-53cf-a56e-767e20d5c2c9
+  a05_thoren: FancyNpcs 60f5c8eb-f9c7-5d29-8e9d-a91fa41d7d48
+  a05_phuxe: FancyNpcs 4ce9c338-6681-541f-984d-52d102695613
+  a05_nongdan: FancyNpcs 346b8a5a-4932-5cb9-a73a-897fe234bd9d
+  a05_thuongnhan: FancyNpcs f48a6208-b8f2-572b-b1c1-aa66b9d5de17
+npc_conversations:
+  a05_truonglang: a05_truonglang
+  a05_huanluyen: a05_huanluyen
+  a05_huongnghiep: a05_huongnghiep
+  a05_kynang: a05_kynang
+  a05_thoren: a05_thoren
+  a05_phuxe: a05_phuxe
+  a05_nongdan: a05_nongdan
+  a05_thuongnhan: a05_thuongnhan
+conditions:
+  awake: tag awake
+  start: tag start
+  training: tag training
+  blade: tag blade
+  archery: tag archery
+  magic: tag magic
+  trained: tag trained
+  selecting: tag selecting
+  chosen: tag chosen
+  lesson: tag lesson
+  bound: tag bound
+  castok: tag castok
+  forge: tag forge
+  made: tag made
+  forged: tag forged
+  ticket: tag ticket
+  finish: tag finish
+actions:
+  journal: sudo menuquest
+  food: sudo shop food
+  materials: sudo shop farming
+  setstart: tag add start
+  settrained: tag add trained
+  setticket: tag add ticket
+  dogo: sudo lilyintro go
+  dopractice: sudo lilyintro practice
+  doclass: sudo lilyintro class
+  dolearn: sudo lilyintro learn
+  doforge: sudo lilyintro forge
+conversations:
+  a05_truonglang:
+    quester: Alden
+    conversationIO: lily,tellraw
+    first: again,waiting,hello
+    NPC_options:
+      again:
+        text: 'Bren bảo cháu học nhanh lắm. Còn quên đường thì cứ hỏi ta nhé.'
+        pointers: 'go,journal,bye'
+        conditions: 'trained'
+      waiting:
+        text: 'Bren đợi cháu ở sân tập phía bắc. Ta dặn ông ấy nhẹ tay rồi.'
+        pointers: 'go,journal,bye'
+        conditions: 'start'
+      hello:
+        text: 'Ồ, cháu dậy rồi đấy à? Ta còn tưởng cháu ngủ quên trong ngày quan trọng thế này cơ đấy.'
+        pointers: 'ready,what'
+      eager:
+        text: 'Ha ha! Hồi bé cháu còn lấy cành cây làm kiếm, chạy khắp làng đòi đi mạo hiểm. Hôm nay tới ngày ấy rồi.'
+        pointers: 'next'
+      sleepy:
+        text: 'Ôi trời… Chính cháu nằng nặc đòi ta xin một chỗ trên xe đi Khởi Nguyên mà!'
+        pointers: 'next'
+      trip:
+        text: 'Oren sẽ đưa cháu đến Thị trấn Khởi Nguyên. Tới nơi, nhớ tìm Hội Mạo Hiểm để đăng ký nhé.'
+        pointers: 'leaveNow,guild'
+      about:
+        text: 'Ở đó cháu có thể nhận việc kiếm sống. Hôm nay hái thảo dược, mai hộ tống xe hàng. Còn săn quái lớn thì cứ để các bậc đàn anh lo đã.'
+        pointers: 'leaveNow'
+      send:
+        text: 'Trước hết, ghé sân tập phía bắc gặp Bren. Ông ấy sẽ dạy cháu cách tự bảo vệ mình. Nhớ đừng chọc ông ấy giận đấy!'
+        pointers: 'accept,bye'
+      accepted:
+        text: 'Đi theo con dốc phía bắc nhé. Muốn xem lại mục tiêu thì mở /menuquest.'
+        actions: 'setstart'
+        pointers: 'go,journal,bye'
+    player_options:
+      ready:
+        text: 'Cháu đã chuẩn bị sẵn sàng rồi!'
+        pointers: 'eager'
+      what:
+        text: 'Hôm nay có chuyện gì vậy ạ?'
+        pointers: 'sleepy'
+      next:
+        text: 'Cháu sẽ đi cùng ai ạ?'
+        pointers: 'trip'
+      guild:
+        text: 'Hội Mạo Hiểm là nơi thế nào ạ?'
+        pointers: 'about'
+      leaveNow:
+        text: 'Vậy cháu lên đường luôn được chưa?'
+        pointers: 'send'
+      accept:
+        text: 'Vâng, cháu đi ngay.'
+        pointers: 'accepted'
+      bye:
+        text: 'Hẹn gặp lại.'
+      journal:
+        text: 'Mở nhật ký nhiệm vụ.'
+        actions: 'journal'
+      go:
+        text: 'Chỉ đường đến mục tiêu hiện tại.'
+        conditions: '!finish'
+        actions: 'dogo'
+  a05_huanluyen:
+    quester: Bren
+    conversationIO: lily,tellraw
+    first: early,again,done,magicIntro,bowIntro,swordIntro,hello
+    NPC_options:
+      early:
+        text: 'Tới quảng trường gặp Alden trước đi. Ông ấy đang tìm cậu đấy.'
+        pointers: 'go,journal,bye'
+        conditions: '!start'
+      again:
+        text: 'Cậu đã thử đủ ba món rồi. Nếu còn phân vân, cứ hỏi Mira ở nhà mái xanh.'
+        pointers: 'go,journal,bye'
+        conditions: 'trained'
+      done:
+        text: 'Sân tập vẫn còn nguyên. Ta coi như buổi học hôm nay thành công! Trong ba món, cậu thích món nào nhất?'
+        pointers: 'sword,bow,wand,unsure'
+        conditions: 'magic'
+      anssword:
+        text: 'Ha! Vậy là ta có bạn rồi. Có lẽ cậu sẽ thích đứng ở tuyến đầu.'
+        pointers: 'thanks'
+      ansbow:
+        text: 'Mắt tinh, tay vững. Nhớ chọn chỗ đứng trước khi giương cung nhé.'
+        pointers: 'thanks'
+      answand:
+        text: 'Elin sẽ mừng lắm. Đừng học luôn thói làm nổ tung mọi thứ của cô ấy nhé.'
+        pointers: 'thanks'
+      ansunsure:
+        text: 'Cứ thong thả. Có người mất cả năm mới tìm được món vừa tay.'
+        pointers: 'thanks'
+      mira:
+        text: 'Sang nhà mái xanh phía đông gặp Mira. Cô ấy biết rõ cả mười lối chiến đấu.'
+        actions: 'settrained'
+        pointers: 'go,journal,bye'
+      magicIntro:
+        text: 'Khá lắm! Món cuối là gậy phép ta mượn của Elin. Cô ấy bảo nó an toàn… Ít nhất ta hy vọng thế.'
+        pointers: 'worry,how'
+        conditions: 'archery'
+      burn:
+        text: 'Đừng lo. Lần trước cũng chỉ cháy mất một cái hình nhân thôi.'
+        pointers: 'how'
+      staff:
+        text: 'Nhắm vào hình nhân, nhấn chuột trái để phóng đạn phép. Đợi gậy hồi rồi bắn tiếp. Phải trúng đủ ba lần nhé. Và làm ơn đừng chĩa nó vào ta.'
+        pointers: 'practice,bye'
+      bowIntro:
+        text: 'Cầm kiếm khá đấy! Giờ giữ khoảng cách một chút. Cậu đã dùng cung bao giờ chưa?'
+        pointers: 'newbow,knowbow'
+        conditions: 'blade'
+      bowA:
+        text: 'Vậy thì thử nào. Nhắm vào hình nhân, nhấn chuột trái để bắn. Trúng ba lần là đạt. Cung này không cần tên.'
+        pointers: 'practice,bye'
+      bowB:
+        text: 'Cho ta xem tài ngắm bắn của cậu đi. Nhấn chuột trái, bắn trúng hình nhân ba lần. Không cần mang tên.'
+        pointers: 'practice,bye'
+      swordIntro:
+        text: 'Cầm kiếm, áp sát một trong năm hình nhân ở phía bắc. Nhấn chuột trái đánh trúng năm lần.'
+        pointers: 'practice,bye'
+        conditions: 'training'
+      hello:
+        text: 'Cuối cùng cũng chịu vác mặt tới rồi à? Alden bảo ta cậu muốn làm mạo hiểm giả.'
+        pointers: 'teach,brag'
+      humble:
+        text: 'Tốt. Ít nhất cậu cũng biết mình cần phải học.'
+        pointers: 'start'
+      proud:
+        text: 'Ha! Vậy để ta xem bản lĩnh của cậu đến đâu.'
+        pointers: 'start'
+      intro:
+        text: 'Kiếm, cung và gậy phép. Đầu tiên, áp sát hình nhân phía bắc rồi nhấn chuột trái đánh trúng năm lần. Đứng xa quá thì chỉ quạt mát cho nó thôi!'
+        pointers: 'practice,bye'
+    player_options:
+      sword:
+        text: 'Tôi thích cảm giác vung kiếm.'
+        pointers: 'anssword'
+      bow:
+        text: 'Cung vừa tay tôi nhất.'
+        pointers: 'ansbow'
+      wand:
+        text: 'Tôi thích ma thuật.'
+        pointers: 'answand'
+      unsure:
+        text: 'Tôi vẫn chưa biết nữa.'
+        pointers: 'ansunsure'
+      thanks:
+        text: 'Cảm ơn ông đã chỉ dạy!'
+        pointers: 'mira'
+      worry:
+        text: 'Sao nghe ông nói mà tôi thấy bất an thế?'
+        pointers: 'burn'
+      how:
+        text: 'Tôi dùng gậy thế nào?'
+        pointers: 'staff'
+      newbow:
+        text: 'Tôi chưa từng thử qua.'
+        pointers: 'bowA'
+      knowbow:
+        text: 'Tôi nghĩ mình biết cách sử dụng.'
+        pointers: 'bowB'
+      teach:
+        text: 'Xin ông chỉ dạy.'
+        pointers: 'humble'
+      brag:
+        text: 'Tôi nghĩ mình đánh cũng khá rồi.'
+        pointers: 'proud'
+      start:
+        text: 'Hôm nay tôi sẽ học gì?'
+        pointers: 'intro'
+      practice:
+        text: 'Nhận vũ khí và luyện tập.'
+        actions: 'dopractice'
+      bye:
+        text: 'Hẹn gặp lại.'
+      journal:
+        text: 'Mở nhật ký nhiệm vụ.'
+        actions: 'journal'
+      go:
+        text: 'Chỉ đường đến mục tiêu hiện tại.'
+        conditions: '!finish'
+        actions: 'dogo'
+  a05_huongnghiep:
+    quester: Mira
+    conversationIO: lily,tellraw
+    first: early,again,resume,hello
+    NPC_options:
+      early:
+        text: 'Bren đang ở sân tập. Cứ thử cả kiếm, cung lẫn gậy phép rồi quay lại đây nhé.'
+        pointers: 'go,journal,bye'
+        conditions: '!trained'
+      again:
+        text: 'Cậu chọn xong rồi đấy! Elin đang đợi ở sân phía nam. Nhớ đứng xa bức tường có vết cháy nhé.'
+        pointers: 'go,journal,bye'
+        conditions: 'chosen'
+      resume:
+        text: 'Cậu có thể đọc lại thông tin trước khi xác nhận. Nhớ để trống một ô cho vũ khí khởi hành.'
+        pointers: 'open,bye'
+        conditions: 'selecting'
+      hello:
+        text: 'Để tôi đoán nhé… Bren vừa bắt cậu luyện tập đến mệt bở hơi tai phải không?'
+        pointers: 'hard,easy'
+      hardly:
+        text: 'Ha ha, ông ấy vẫn chẳng thay đổi chút nào.'
+        pointers: 'about'
+      easywin:
+        text: 'Ồ? Vậy lần sau tôi sẽ nhờ ông ấy nghiêm khắc hơn một chút.'
+        pointers: 'about'
+      info:
+        text: 'Có mười lớp. Đọc sở trường từng lớp, chọn lối đánh cậu thích rồi xác nhận. Đây là lựa chọn chính thức. Xong thì tới sân phía nam gặp Elin nhé.'
+        pointers: 'open,bye'
+    player_options:
+      hard:
+        text: 'Suýt chút nữa thì tôi mất mạng rồi.'
+        pointers: 'hardly'
+      easy:
+        text: 'Cũng không khó lắm.'
+        pointers: 'easywin'
+      about:
+        text: 'Tôi có thể chọn những lớp nào?'
+        pointers: 'info'
+      open:
+        text: 'Xem 10 lớp nhân vật.'
+        actions: 'doclass'
+      bye:
+        text: 'Hẹn gặp lại.'
+      journal:
+        text: 'Mở nhật ký nhiệm vụ.'
+        actions: 'journal'
+      go:
+        text: 'Chỉ đường đến mục tiêu hiện tại.'
+        conditions: '!finish'
+        actions: 'dogo'
+  a05_kynang:
+    quester: Elin
+    conversationIO: lily,tellraw
+    first: early,again,boundnow,review,hello
+    NPC_options:
+      early:
+        text: 'Mira ở nhà mái xanh. Hãy chọn lớp của cậu trước nhé.'
+        pointers: 'go,journal,bye'
+        conditions: '!chosen'
+      again:
+        text: 'Thấy chưa, cậu làm được rồi! Đến gặp Toren ở lò rèn phía đông nhé.'
+        pointers: 'more,passive,go,bye'
+        conditions: 'castok'
+      levels:
+        text: 'Mỗi lớp có bốn kỹ năng chủ động và một nội tại. Các chiêu mới sẽ mở dần theo cấp của cậu.'
+        pointers: 'go,journal,bye'
+      pass:
+        text: 'Nội tại tự phát huy tác dụng khi đủ điều kiện. Đọc mô tả của nó trong bảng kỹ năng nhé.'
+        pointers: 'go,journal,bye'
+      boundnow:
+        text: 'Nhấn F để mở thanh kỹ năng rồi bấm số của ô đã gán. Dùng chiêu ngay tại sân này. Nếu cần nhắm, hãy hướng về phía bia.'
+        pointers: 'learn,bye'
+        conditions: 'bound'
+      review:
+        text: 'Mở bảng kỹ năng, chọn chiêu cấp 1 rồi nhấn vào ô chủ động. Muốn mở lại bảng thì dùng /mmoskills.'
+        pointers: 'learn,bye'
+        conditions: 'lesson'
+      hello:
+        text: 'Khoan! Đừng bước thêm bước nào… Rồi, an toàn rồi. Xin lỗi nhé, tôi vừa thử một chiêu mới.'
+        pointers: 'burn,mira'
+      wall:
+        text: 'Suỵt… Đừng để trưởng làng biết nhé.'
+        pointers: 'mira'
+      teach:
+        text: 'Chọn chiêu chủ động cấp 1 rồi gán vào ô kỹ năng. Nhấn F và bấm số tương ứng để thi triển. Nhớ để ý thời gian hồi và thanh tài nguyên nhé.'
+        pointers: 'learn,bye'
+    player_options:
+      more:
+        text: 'Làm sao để học thêm kỹ năng?'
+        pointers: 'levels'
+      passive:
+        text: 'Kỹ năng nội tại là gì?'
+        pointers: 'pass'
+      burn:
+        text: 'Vết cháy trên tường cũng là do cô sao?'
+        pointers: 'wall'
+      mira:
+        text: 'Mira bảo tôi tới học kỹ năng.'
+        pointers: 'teach'
+      learn:
+        text: 'Mở bảng kỹ năng.'
+        actions: 'dolearn'
+      bye:
+        text: 'Hẹn gặp lại.'
+      journal:
+        text: 'Mở nhật ký nhiệm vụ.'
+        actions: 'journal'
+      go:
+        text: 'Chỉ đường đến mục tiêu hiện tại.'
+        conditions: '!finish'
+        actions: 'dogo'
+  a05_thoren:
+    quester: Toren
+    conversationIO: lily,tellraw
+    first: early,again,made,forge,hello
+    NPC_options:
+      early:
+        text: 'Chưa xong bài học à? Đi theo chỉ dẫn rồi quay lại, ta còn đang nhóm lò.'
+        pointers: 'go,journal,bye'
+        conditions: '!castok'
+      again:
+        text: 'Cái áo đầu tay trông cũng ra dáng đấy. Đừng quên mặc cả bộ trước khi ra đầu cầu gặp Oren.'
+        pointers: 'more,go,bye'
+        conditions: 'forged'
+      tips:
+        text: 'Ghé các lò rèn trong thị trấn. Có những công thức đến ta cũng chưa từng thấy.'
+        pointers: 'go,journal,bye'
+      made:
+        text: 'Mở đe, đặt áo vào giữa và một Khoáng Thạch Luyện Hóa vào ô bên trái. Xác nhận hai lần rồi lấy áo +1 về nhé.'
+        pointers: 'again,bye'
+        conditions: 'made'
+      forge:
+        text: 'Mang 4 miếng da và 2 sợi chỉ tới bàn rèn. Nhấn chuột trái hoặc phải để mở bàn rồi chọn Áo Khởi Hành.'
+        pointers: 'again,bye'
+        conditions: 'forge'
+      hello:
+        text: 'Tránh cái đe ra một chút, nhóc. Sắt còn nóng đấy! À, ra là cháu. Alden bảo hôm nay cháu rời làng.'
+        pointers: 'gift,work'
+      tools:
+        text: 'Lưỡi cuốc của Nella lại mẻ rồi. Chẳng biết cô ấy dùng nó để cuốc đất hay bổ đá nữa.'
+        pointers: 'gift'
+      lesson:
+        text: 'Ta định may cho cháu một cái áo. Rồi ta nghĩ, dạy cháu tự làm còn tốt hơn. Ta đưa cháu 4 miếng da, 2 sợi chỉ và 1 khoáng thạch. Mở bàn rèn cạnh ta để may áo trước nhé.'
+        pointers: 'take,bye'
+    player_options:
+      more:
+        text: 'Cháu có thể học thêm ở đâu?'
+        pointers: 'tips'
+      again:
+        text: 'Bác nhắc lại giúp cháu bước này nhé.'
+        actions: 'doforge'
+      work:
+        text: 'Bác đang sửa gì vậy?'
+        pointers: 'tools'
+      gift:
+        text: 'Elin nói bác có quà cho cháu.'
+        pointers: 'lesson'
+      take:
+        text: 'Cháu xin nhận nguyên liệu.'
+        actions: 'doforge'
+      bye:
+        text: 'Hẹn gặp lại.'
+      journal:
+        text: 'Mở nhật ký nhiệm vụ.'
+        actions: 'journal'
+      go:
+        text: 'Chỉ đường đến mục tiêu hiện tại.'
+        conditions: '!finish'
+        actions: 'dogo'
+  a05_phuxe:
+    quester: Oren
+    conversationIO: lily,tellraw
+    first: home,early,ready,hello
+    NPC_options:
+      home:
+        text: 'Về thăm làng đấy à? Nhớ ghé thăm Alden nhé.'
+        pointers: 'bye'
+        conditions: 'finish'
+      early:
+        text: 'Ta vẫn đang xếp hành lý. Cháu làm nốt việc trong làng rồi quay lại nhé.'
+        pointers: 'go,journal,bye'
+        conditions: '!forged'
+      ready:
+        text: 'Bước lên bậc gỗ sau xe mái cam rồi đi vào giữa khoang nhé.'
+        pointers: 'go,bye'
+        conditions: 'ticket'
+      hello:
+        text: 'Cuối cùng cũng đến rồi! Ta vừa định nhờ người đi tìm cháu đấy.'
+        pointers: 'ride,worry'
+      delay:
+        text: 'Xe gỗ lẽ ra phải về từ hôm qua. Người đánh xe là bạn lâu năm của ta. Dạo này đường đèo chẳng yên, ta chỉ mong hắn bị gãy trục xe thôi.'
+        pointers: 'ride,bye'
+      ask:
+        text: 'Hành lý lên xe cả rồi. Cháu có muốn ghé đâu nữa trước khi đi không?'
+        pointers: 'departnow,stayhere'
+      wait:
+        text: 'Ta đợi ở đây. Lúc nào sẵn sàng thì quay lại nhé.'
+        pointers: 'bye'
+      depart:
+        text: 'Nhìn làng mình thêm một lần nữa đi cháu. Rồi lên bậc gỗ sau xe mái cam, bước vào giữa khoang nhé.'
+        actions: 'setticket'
+        pointers: 'go,bye'
+    player_options:
+      worry:
+        text: 'Bác đang lo chuyện gì à?'
+        pointers: 'delay'
+      ride:
+        text: 'Cháu đã sẵn sàng rồi.'
+        pointers: 'ask'
+      departnow:
+        text: 'Mình tới Khởi Nguyên thôi bác!'
+        pointers: 'depart'
+      stayhere:
+        text: 'Cho cháu thêm chút thời gian.'
+        pointers: 'wait'
+      bye:
+        text: 'Hẹn gặp lại.'
+      journal:
+        text: 'Mở nhật ký nhiệm vụ.'
+        actions: 'journal'
+      go:
+        text: 'Chỉ đường đến mục tiêu hiện tại.'
+        conditions: '!finish'
+        actions: 'dogo'
+  a05_nongdan:
+    quester: Nella
+    conversationIO: lily,tellraw
+    first: hello
+    NPC_options:
+      hello:
+        text: Đi men theo bờ ruộng nhé, mạ vừa bén rễ đấy. Cậu thấy bó lúa kia không? Mai nó thành bánh ở quầy Silas rồi.
+        pointers: ask,work,leave
+      reply:
+        text: Mang theo cuốc để thu hoạch nông sản. Trước khi mua, xem cấp nghề ghi trên cuốc đã nhé. Mua về mà chưa dùng được thì phí tiền.
+        pointers: work,leave
+      tools:
+        text: Đào quặng thì dùng cúp, chặt gỗ thì dùng rìu. Còn nếu thích ngồi yên cả buổi như chồng tôi, cứ cầm cần câu ra sông.
+        pointers: leave
+    player_options:
+      ask:
+        text: Tôi muốn làm ruộng thì cần gì?
+        pointers: reply
+      work:
+        text: Ngoài đồng ruộng còn nghề gì khác không?
+        pointers: tools
+      leave:
+        text: Tôi đi đây. Chúc chị được mùa!
+  a05_thuongnhan:
+    quester: Silas
+    conversationIO: lily,tellraw
+    first: hello
+    NPC_options:
+      hello:
+        text: Bánh vừa ra lò đây! Lúa của Nella đấy. Cậu mua ăn dọc đường hay cần nguyên liệu tự nấu?
+        pointers: food,materials,price,leave
+      cost:
+        text: Tôi phải trả cả tiền công thu hoạch và chở hàng. Nếu cậu có thời gian, ra ruộng hỏi Nella cách tự thu hoạch sẽ đỡ tốn hơn.
+        pointers: food,materials,leave
+    player_options:
+      price:
+        text: Sao nguyên liệu ở đây đắt thế?
+        pointers: cost
+      leave:
+        text: Hẹn gặp lại.
+      food:
+        text: Xem thực phẩm.
+        actions: food
+      materials:
+        text: Xem nông sản.
+        actions: materials

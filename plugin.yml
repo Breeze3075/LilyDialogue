@@ -1,0 +1,13 @@
+name: LilyDialogue
+version: '1.0.0'
+main: vn.lily.dialogue.LilyDialogue
+api-version: '1.21.11'
+author: LilyValley
+depend: [BetonQuest, FancyNpcs]
+commands:
+  lilydialogue:
+    aliases: [ldialogue]
+    usage: /lilydialogue <status|preview|reload|chat|hud|stop>
+permissions:
+  lilydialogue.admin:
+    default: op
