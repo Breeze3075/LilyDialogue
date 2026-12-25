@@ -1,8 +1,0 @@
-JDK 21. Place the Mojang-mapped Leaf 1.21.11 server jar, Leaf API and runtime libraries, Adventure, BetonQuest 3.3.0 and FancyNpcs 2.9.2 in lib/. FancyNpcs is needed to compile the optional bridge.
-javac -proc:none -encoding UTF-8 -cp "lib/*" -d classes LilyDialogue.java Panel.java Glyph.java Zoom.java
-javac -proc:none -encoding UTF-8 -cp classes -d tools Build.java
-java -cp "tools;classes" vn.lily.dialogue.Build
-jar --create --file cloud/plugins/LilyDialogue-1.2.0.jar --manifest MANIFEST.MF -C classes . plugin.yml config.yml
-javac -proc:none -cp "classes;lib/*" -d test ZoomTest.java
-java -cp "test;classes;lib/*" vn.lily.dialogue.ZoomTest
-Use : instead of ; in classpaths on Linux. Build generates cloud/plugins/LilyDialogue/built-pack and preview.png. Zoom uses the 1.21.11 server mappings. Verify compatibility again when upgrading Leaf.

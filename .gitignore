@@ -1,6 +1,5 @@
 lib/
-classes/
-cloud/
+build/
 *.class
 *.jar
 *.log
